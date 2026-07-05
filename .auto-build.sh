@@ -1,4 +1,4 @@
-#/bin/bash
+#!/usr/bin/env bash
 
 # Automatic build script
 #
@@ -10,6 +10,33 @@ set -e
 
 echo "Starting auto-build script..."
 
+
+function setup()
+{
+    echo "Setting up platformio..."
+
+    # Check if of python3-venv exists
+    if ! python3 -m venv --help >/dev/null 2>&1; then
+        echo "ERROR: python3-venv is niet installed."
+        echo "Manually execute: sudo apt install python3-venv"
+        exit 1
+    fi
+
+    # Create virtualenv
+    python3 -m venv .venv
+
+    # Activate
+    # shellcheck disable=SC1091
+    source .venv/bin/activate
+
+    # Install requirements.txt
+    if [ -f requirements.txt ]; then
+        pip3 install -r requirements.txt
+    else
+        echo "requirements.txt not found, skip."
+        exit 1
+    fi
+}
 
 function autobuild()
 {
@@ -50,5 +77,6 @@ function generate_doxygen()
     fi
 }
 
+setup
 autobuild
 generate_doxygen
